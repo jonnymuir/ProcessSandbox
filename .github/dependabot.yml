@@ -12,6 +12,12 @@ updates:
       dotnet:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # MessagePack 4 keeps the package ID but cannot run code compiled against v3, so a library that
+      # moves to it moves every app using ProcessSandbox (Umbraco's cache and StreamJsonRpc are built
+      # against v3 / v2). v3 still gets security fixes. A new major is a deliberate, tested move.
+      - dependency-name: "MessagePack*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
