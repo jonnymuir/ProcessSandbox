@@ -22,7 +22,7 @@
       Version="$(MicrosoftExtensionsLoggingVersion)" />
     <PackageReference Include="System.IO.Pipes" Version="4.3.0"
       Condition="'$(TargetFramework)' == 'net48'" />
-    <PackageReference Include="System.Reflection.DispatchProxy" Version="4.7.1"
+    <PackageReference Include="System.Reflection.DispatchProxy" Version="4.8.2"
       Condition="'$(TargetFramework)' == 'net48'" />
 
   </ItemGroup>
