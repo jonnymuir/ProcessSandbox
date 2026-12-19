@@ -1,0 +1,114 @@
+name: Package Release
+
+# Publishes ProcessSandbox.Runner, ProcessSandbox.Abstractions and ProcessSandbox.Worker to nuget.org from a
+# v<version> tag. The tag must match VersionPrefix in Directory.Build.props and <version> in the Worker's .nuspec.
+# A version with a hyphen (v1.1.0-beta.1) is a prerelease. Runs on Windows: the Worker package carries the
+# 32-bit .NET Framework 4.8 worker, and the tests that guard COM interop run only there.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+  # A dry run (build, test, pack; no publish) whenever what goes into a release changes.
+  pull_request:
+    paths:
+      - .github/workflows/package-release.yml
+      - Directory.Build.props
+      - src/ProcessSandbox.Worker/ProcessSandbox.Worker.nuspec
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write   # create the GitHub Release
+      id-token: write   # NuGet Trusted Publishing (OIDC token exchange)
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A mismatch would try to push a version that is already published, or packages that disagree.
+      - name: Verify the package versions match the tag
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          PREFIX=$(grep -oE '<VersionPrefix>[^<]+</VersionPrefix>' Directory.Build.props | sed -E 's#</?VersionPrefix>##g')
+          WORKER=$(grep -oE '<version>[^<]+</version>' src/ProcessSandbox.Worker/ProcessSandbox.Worker.nuspec | head -1 | sed -E 's#</?version>##g')
+          echo "Directory.Build.props: $PREFIX, Worker .nuspec: $WORKER, tag: $TAG"
+          if [ "${TAG#v}" != "$PREFIX" ] || [ "${TAG#v}" != "$WORKER" ]; then
+            echo "::error::Tag ${TAG} must equal VersionPrefix (${PREFIX}) and the Worker .nuspec version (${WORKER})."
+            exit 1
+          fi
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore ProcessSandbox.sln
+
+      - name: Build
+        run: dotnet build ProcessSandbox.sln -c Release --no-restore
+
+      - name: Build the 32-bit worker
+        run: dotnet build src/ProcessSandbox.Worker/ProcessSandbox.Worker.csproj -c Release -f net48 -r win-x86 --no-restore
+
+      # The same proof as ci.yml: nothing is published that has not passed its tests on Windows.
+      - name: Test
+        run: dotnet test ProcessSandbox.sln -c Release --no-build
+
+      - name: Pack
+        run: |
+          dotnet pack src/ProcessSandbox/ProcessSandbox.csproj -c Release --no-build -o artifacts
+          dotnet pack src/ProcessSandbox.Abstractions/ProcessSandbox.Abstractions.csproj -c Release --no-build -o artifacts
+          dotnet pack src/ProcessSandbox.Worker/ProcessSandbox.Worker.nuspec -c Release -o artifacts -p:NoWarn=NU5100
+          ls artifacts
+
+      - name: Exactly the three packages were packed
+        run: |
+          for id in ProcessSandbox.Runner ProcessSandbox.Abstractions ProcessSandbox.Worker; do
+            ls artifacts/$id.*.nupkg >/dev/null || { echo "::error::$id was not packed"; exit 1; }
+          done
+          test "$(ls artifacts/*.nupkg | wc -l)" -eq 3 || { echo "::error::Expected 3 packages"; ls artifacts; exit 1; }
+
+      - name: Upload NuGet package artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: processsandbox-nuget
+          path: artifacts/*.*nupkg
+
+      # Trusted Publishing: this run's GitHub OIDC token is exchanged for a nuget.org API key that
+      # expires in an hour. No long-lived secret is stored. It needs a Trusted Publishing policy on
+      # nuget.org for this repo and this workflow file (jonnymuir/ProcessSandbox, package-release.yml).
+      - name: NuGet login (OIDC -> temp API key)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish to NuGet.org
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json --skip-duplicate
+
+      # Last, so a publish that fails leaves no release behind that points at a package nobody can restore.
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          case "$TAG" in
+            *-*) gh release create "$TAG" artifacts/*.nupkg --title "$TAG" --generate-notes --prerelease ;;
+            *)   gh release create "$TAG" artifacts/*.nupkg --title "$TAG" --generate-notes ;;
+          esac

@@ -40,8 +40,10 @@ the Free Pascal demo objects need.
 
 ## Releasing
 
-Nothing publishes automatically. Version: `VersionPrefix` in `Directory.Build.props` and `<version>` in
-`src/ProcessSandbox.Worker/ProcessSandbox.Worker.nuspec`, kept equal.
+A `v{version}` tag runs `.github/workflows/package-release.yml`, which tests on Windows, packs the three packages and
+publishes them with NuGet Trusted Publishing (no stored key), then creates the GitHub Release. Before tagging, bump
+`VersionPrefix` in `Directory.Build.props` and `<version>` in `src/ProcessSandbox.Worker/ProcessSandbox.Worker.nuspec`
+to the same value and add the `CHANGELOG.md` entry; the workflow fails if either version differs from the tag.
 
 ## Rules specific to this repo
 
