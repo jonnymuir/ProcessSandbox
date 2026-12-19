@@ -4,6 +4,9 @@
     <TargetFramework>netstandard2.0</TargetFramework>
     <Description>Shared abstractions and contracts for ProcessSandbox library</Description>
     <PackageId>ProcessSandbox.Abstractions</PackageId>
+    <!-- CA1708: the IPC types live in ProcessSandBox.Abstractions.IPC (capital B) beside ProcessSandbox.Abstractions.
+         Renaming is a breaking change to the published API, so it waits for the next major version. -->
+    <NoWarn>$(NoWarn);CA1708</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,0 +1,28 @@
+name: DAST
+
+# OWASP ZAP baseline (passive rules only) against the COM demo host, the one web app in this repo
+# and the one deployed publicly. Booted locally on Linux: its pages and endpoints load without COM.
+# Starts advisory; set fail-action: true and require "baseline / DAST baseline" once
+# .zap/rules.tsv is triaged.
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '0 4 * * *'   # nightly 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    uses: jonnymuir/ci-security/.github/workflows/dast-baseline.yml@a080cb3ded30b38c92820fd8be7860eb29e26b5e # v1.4.0
+    permissions:
+      contents: read
+    with:
+      dotnet-version: '10.0.x'
+      boot-command: dotnet run --project src/tutorials/ComSandboxDemo/AzureSandboxHost --urls http://127.0.0.1:8080
+      target-url: http://127.0.0.1:8080
+      health-path: /
+      fail-action: false
