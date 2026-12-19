@@ -116,7 +116,7 @@ public class WorkerProcess(ProcessPoolConfiguration config, ILogger<WorkerProces
             };
 
             // Serialize configuration to base64
-            var configBytes = MessagePack.MessagePackSerializer.Serialize(workerConfig);
+            var configBytes = MessagePack.MessagePackSerializer.Serialize(workerConfig, SerializationHelper.Options);
             var configBase64 = Convert.ToBase64String(configBytes);
 
             // This TCS will be completed when the worker sends its "Ready" signal.

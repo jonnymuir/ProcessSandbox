@@ -95,7 +95,7 @@ public class NamedPipeClientChannel(string pipeName, string serverName = ".") : 
         await _sendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            var messageBytes = MessagePackSerializer.Serialize(message, cancellationToken: cancellationToken);
+            var messageBytes = MessagePackSerializer.Serialize(message, SerializationHelper.Options, cancellationToken);
             await MessageFraming.WriteMessageAsync(_pipeClient!, messageBytes, cancellationToken)
                 .ConfigureAwait(false);
         }
@@ -135,7 +135,7 @@ public class NamedPipeClientChannel(string pipeName, string serverName = ".") : 
                 return null;
             }
 
-            return MessagePackSerializer.Deserialize<IpcMessage>(messageBytes, cancellationToken: cancellationToken);
+            return MessagePackSerializer.Deserialize<IpcMessage>(messageBytes, SerializationHelper.Options, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -158,7 +158,7 @@ public class NamedPipeClientChannel(string pipeName, string serverName = ".") : 
             {
                 // Try to send a graceful shutdown message
                 var shutdownMsg = IpcMessage.CreateShutdown();
-                var bytes = MessagePackSerializer.Serialize(shutdownMsg);
+                var bytes = MessagePackSerializer.Serialize(shutdownMsg, SerializationHelper.Options);
                 await MessageFraming.WriteMessageAsync(_pipeClient, bytes, CancellationToken.None)
                     .ConfigureAwait(false);
             }
