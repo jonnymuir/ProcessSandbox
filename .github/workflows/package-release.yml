@@ -99,7 +99,12 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-        run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json --skip-duplicate
+        # Bash expands the glob: dotnet nuget push on Windows does not expand a quoted "artifacts/*.nupkg"
+        # itself and fails with "File does not exist".
+        run: |
+          for pkg in artifacts/*.nupkg; do
+            dotnet nuget push "$pkg" --api-key "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json --skip-duplicate
+          done
 
       # Last, so a publish that fails leaves no release behind that points at a package nobody can restore.
       - name: Create GitHub Release
