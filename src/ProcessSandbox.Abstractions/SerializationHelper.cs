@@ -11,6 +11,14 @@ namespace ProcessSandbox.Abstractions;
 public static class SerializationHelper
 {
     /// <summary>
+    /// The options every message and value crossing the pipe is read and written with. The worker runs code the
+    /// host does not trust, so what it sends back is untrusted input: these options cap object graph depth (also
+    /// when skipping unknown fields) and use collision-resistant hashing for dictionaries.
+    /// </summary>
+    public static MessagePackSerializerOptions Options { get; } =
+        MessagePackSerializerOptions.Standard.WithSecurity(MessagePackSecurity.UntrustedData);
+
+    /// <summary>
     /// Serializes method parameters.
     /// </summary>
     /// <param name="parameters">The parameters to serialize.</param>
@@ -23,7 +31,7 @@ public static class SerializationHelper
         var result = new byte[parameters.Length][];
         for (int i = 0; i < parameters.Length; i++)
         {
-            result[i] = MessagePackSerializer.Serialize(parameters[i]);
+            result[i] = MessagePackSerializer.Serialize(parameters[i], Options);
         }
 
         return result;
@@ -46,7 +54,7 @@ public static class SerializationHelper
         var result = new object?[serializedParameters.Length];
         for (int i = 0; i < serializedParameters.Length; i++)
         {
-            result[i] = MessagePackSerializer.Deserialize(parameterTypes[i], serializedParameters[i]);
+            result[i] = MessagePackSerializer.Deserialize(parameterTypes[i], serializedParameters[i], Options);
         }
 
         return result;
@@ -62,7 +70,7 @@ public static class SerializationHelper
         if (returnValue == null)
             return null;
 
-        return MessagePackSerializer.Serialize(returnValue);
+        return MessagePackSerializer.Serialize(returnValue, Options);
     }
 
     /// <summary>
@@ -76,7 +84,7 @@ public static class SerializationHelper
         if (serializedValue == null || serializedValue.Length == 0)
             return null;
 
-        return MessagePackSerializer.Deserialize(returnType, serializedValue);
+        return MessagePackSerializer.Deserialize(returnType, serializedValue, Options);
     }
 
     /// <summary>

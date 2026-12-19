@@ -54,7 +54,7 @@ internal class Program
                 // Decode configuration
                 var configBase64 = args[1];
                 var configBytes = Convert.FromBase64String(configBase64);
-                var config = MessagePack.MessagePackSerializer.Deserialize<WorkerConfiguration>(configBytes);
+                var config = MessagePack.MessagePackSerializer.Deserialize<WorkerConfiguration>(configBytes, SerializationHelper.Options);
 
                 // Validate configuration
                 config.Validate();

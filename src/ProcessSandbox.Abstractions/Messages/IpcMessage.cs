@@ -54,7 +54,7 @@ public class IpcMessage
     /// <returns>A new IPC message.</returns>
     public static IpcMessage FromMethodInvocation(MethodInvocationMessage invocation)
     {
-        var payload = MessagePackSerializer.Serialize(invocation);
+        var payload = MessagePackSerializer.Serialize(invocation, SerializationHelper.Options);
         return new IpcMessage(MessageType.MethodInvocation, payload);
     }
 
@@ -65,7 +65,7 @@ public class IpcMessage
     /// <returns>A new IPC message.</returns>
     public static IpcMessage FromMethodResult(MethodResultMessage result)
     {
-        var payload = MessagePackSerializer.Serialize(result);
+        var payload = MessagePackSerializer.Serialize(result, SerializationHelper.Options);
         return new IpcMessage(MessageType.MethodResult, payload);
     }
 
@@ -76,7 +76,7 @@ public class IpcMessage
     /// <returns>A new IPC message.</returns>
     public static IpcMessage FromHealthReport(HealthReportMessage report)
     {
-        var payload = MessagePackSerializer.Serialize(report);
+        var payload = MessagePackSerializer.Serialize(report, SerializationHelper.Options);
         return new IpcMessage(MessageType.HealthReport, payload);
     }
 
@@ -98,7 +98,7 @@ public class IpcMessage
         if (MessageType != MessageType.MethodInvocation)
             throw new InvalidOperationException($"Message type is {MessageType}, not MethodInvocation");
 
-        return MessagePackSerializer.Deserialize<MethodInvocationMessage>(Payload);
+        return MessagePackSerializer.Deserialize<MethodInvocationMessage>(Payload, SerializationHelper.Options);
     }
 
     /// <summary>
@@ -110,7 +110,7 @@ public class IpcMessage
         if (MessageType != MessageType.MethodResult)
             throw new InvalidOperationException($"Message type is {MessageType}, not MethodResult");
 
-        return MessagePackSerializer.Deserialize<MethodResultMessage>(Payload);
+        return MessagePackSerializer.Deserialize<MethodResultMessage>(Payload, SerializationHelper.Options);
     }
 
     /// <summary>
@@ -122,6 +122,6 @@ public class IpcMessage
         if (MessageType != MessageType.HealthReport)
             throw new InvalidOperationException($"Message type is {MessageType}, not HealthReport");
 
-        return MessagePackSerializer.Deserialize<HealthReportMessage>(Payload);
+        return MessagePackSerializer.Deserialize<HealthReportMessage>(Payload, SerializationHelper.Options);
     }
 }
