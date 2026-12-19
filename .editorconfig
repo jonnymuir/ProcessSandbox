@@ -15,3 +15,122 @@ indent_size = 2
 
 [*.md]
 trim_trailing_whitespace = false
+[*.{csproj,props,targets}]
+indent_size = 2
+
+# Complexity budgets. Thresholds live in CodeMetricsConfig.txt. Existing offenders are listed in the
+# baseline block at the end of this file, which may only shrink.
+[*.cs]
+dotnet_diagnostic.CA1502.severity = warning
+dotnet_diagnostic.CA1506.severity = warning
+
+# Tests name behaviours with underscores and wire many types on purpose.
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1506.severity = none
+
+# BEGIN complexity baseline (may only shrink: one section per file setting CA1502/CA1506 to none)
+[src/ProcessSandbox/Pool/WorkerProcess.cs]
+dotnet_diagnostic.CA1506.severity = none
+[src/tutorials/ComSandboxDemo/AzureSandboxHost/Program.cs]
+dotnet_diagnostic.CA1506.severity = none
+# END complexity baseline
+
+# BEGIN logging baseline (may only shrink: files whose log calls predate [LoggerMessage]; new log calls use it)
+[src/ProcessSandbox.Abstractions/IPC/RequestResponseChannel.cs]
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+[src/ProcessSandbox.Worker/AssemblyLoader.cs]
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+[src/ProcessSandbox.Worker/Program.cs]
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+[src/ProcessSandbox.Worker/WorkerHost.cs]
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+[src/ProcessSandbox/Pool/ProcessPool.cs]
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+[src/ProcessSandbox/Pool/WorkerProcess.cs]
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+[src/ProcessSandbox/Proxy/ProcessProxyDispatcher.cs]
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+[src/ProcessSandbox/Proxy/ProcessProxyFactory.cs]
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+[tests/ProcessSandbox.Integration.Tests/EndToEndTests.cs]
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+# END logging baseline
+
+# BEGIN analyser baseline (may only shrink: findings that predate the analysers, mostly public API shape that a fix would break)
+[src/ProcessSandbox.Abstractions/IPC/NamedPipeClientChannel.cs]
+dotnet_diagnostic.CA1816.severity = none
+[src/ProcessSandbox.Abstractions/IPC/NamedPipeServerChannel.cs]
+dotnet_diagnostic.CA1816.severity = none
+[src/ProcessSandbox.Abstractions/IPC/RequestResponseChannel.cs]
+dotnet_diagnostic.CA1727.severity = none
+dotnet_diagnostic.CA1816.severity = none
+[src/ProcessSandbox.Worker/ComNative.cs]
+dotnet_diagnostic.CA2101.severity = none
+[src/ProcessSandbox.Worker/ManualComRegistration.cs]
+dotnet_diagnostic.CA1806.severity = none
+dotnet_diagnostic.CA1816.severity = none
+dotnet_diagnostic.CA2201.severity = none
+[src/ProcessSandbox.Worker/NativeComLoader.cs]
+dotnet_diagnostic.CA2101.severity = none
+dotnet_diagnostic.CA2201.severity = none
+[src/ProcessSandbox.Worker/Program.cs]
+dotnet_diagnostic.CA1852.severity = none
+[src/ProcessSandbox.Worker/WorkerHost.cs]
+dotnet_diagnostic.CA1513.severity = none
+dotnet_diagnostic.CA1805.severity = none
+dotnet_diagnostic.CA1816.severity = none
+dotnet_diagnostic.CA2201.severity = none
+[src/ProcessSandbox/Pool/ProcessPool.cs]
+dotnet_diagnostic.CA1513.severity = none
+dotnet_diagnostic.CA1727.severity = none
+dotnet_diagnostic.CA1816.severity = none
+dotnet_diagnostic.CA1822.severity = none
+[src/ProcessSandbox/Pool/ProcessPoolConfiguration.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1805.severity = none
+[src/ProcessSandbox/Pool/WorkerProcess.cs]
+dotnet_diagnostic.CA1051.severity = none
+dotnet_diagnostic.CA1513.severity = none
+dotnet_diagnostic.CA1805.severity = none
+dotnet_diagnostic.CA1816.severity = none
+dotnet_diagnostic.CA2016.severity = none
+dotnet_diagnostic.CA2250.severity = none
+[src/ProcessSandbox/Proxy/ProcessProxyDispatcher.cs]
+dotnet_diagnostic.CA1510.severity = none
+dotnet_diagnostic.CA1805.severity = none
+[src/ProcessSandbox/Proxy/ProcessProxyFactory.cs]
+dotnet_diagnostic.CA1000.severity = none
+dotnet_diagnostic.CA1715.severity = none
+dotnet_diagnostic.CA1816.severity = none
+dotnet_diagnostic.CA2201.severity = none
+[src/tutorials/ComSandboxDemo/AzureSandboxHost/Program.cs]
+dotnet_diagnostic.CA1050.severity = none
+dotnet_diagnostic.CA1305.severity = none
+[src/tutorials/ProcessSandboxDemo/LegacyLibrary/Class1.cs]
+dotnet_diagnostic.CA1816.severity = none
+[tests/ProcessSandbox.Integration.Tests/EndToEndTests.cs]
+dotnet_diagnostic.CA1816.severity = none
+[tests/ProcessSandbox.Integration.Tests/LeakyTests.cs]
+dotnet_diagnostic.CA1304.severity = none
+dotnet_diagnostic.CA1311.severity = none
+dotnet_diagnostic.CA1816.severity = none
+[tests/ProcessSandbox.Tests/Abstractions/UntrustedPayloadTests.cs]
+dotnet_diagnostic.CA1861.severity = none
+[tests/TestImplementations/TestComImplementations.cs]
+dotnet_diagnostic.CA1816.severity = none
+[tests/TestImplementations/TestServiceImpl.cs]
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1816.severity = none
+dotnet_diagnostic.CA1822.severity = none
+# END analyser baseline

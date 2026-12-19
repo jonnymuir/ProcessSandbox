@@ -21,9 +21,9 @@ Be respectful, constructive, and professional in all interactions.
 ### Prerequisites
 
 - Visual Studio 2022 or JetBrains Rider
-- .NET 8.0 SDK
+- .NET 10 SDK (the version in `global.json`)
 - .NET Framework 4.8 Developer Pack
-- Windows OS (required for Job Objects)
+- Windows to run the COM paths, the 32-bit worker and the Windows-only integration tests (everything else builds and tests on macOS and Linux)
 
 ### Building
 

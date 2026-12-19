@@ -7,8 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
     <PackageReference Include="ProcessSandbox.Runner" Version="1.0.8" />
+    <!-- Floor for a transitive dependency of the published ProcessSandbox 1.0.8 packages, which carry MessagePack 3.1.4
+         (13 advisories, 3 high). Drop once this demo references a ProcessSandbox release built on 3.1.12 or later. -->
+    <PackageReference Include="MessagePack" Version="$(MessagePackVersion)" />
   </ItemGroup>
 
   <ItemGroup>

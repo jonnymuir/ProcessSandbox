@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  # Windows: the worker hosts .NET Framework 4.8 and 32-bit COM, and the COM demo objects are built with Free Pascal.
+  build-and-test:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Free Pascal 3.2.2
+        shell: pwsh
+        env:
+          # SHA-256 of fpc-3.2.2.win32.and.win64.exe; its MD5 matches the one SourceForge publishes for the file.
+          FPC_SHA256: 8c255390544b051388b577eb61c6191a04883264afe0e3369b3600a56daf7bde
+        run: |
+          curl.exe -fsSL "https://downloads.sourceforge.net/project/freepascal/Win32/3.2.2/fpc-3.2.2.win32.and.win64.exe" -o fpc_setup.exe
+          $actual = (Get-FileHash fpc_setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $env:FPC_SHA256) {
+            Write-Error "Free Pascal installer checksum mismatch: $actual"
+            exit 1
+          }
+          $process = Start-Process .\fpc_setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=C:\fpc" -Wait -PassThru
+          if ($process.ExitCode -ne 0) {
+            Write-Error "Installer failed with exit code $($process.ExitCode)"
+            exit 1
+          }
+          $fpcExe = Get-ChildItem -Path C:\fpc -Filter "fpc.exe" -Recurse | Select-Object -First 1
+          if (-not $fpcExe) {
+            Write-Error "fpc.exe not found under C:\fpc"
+            exit 1
+          }
+          Add-Content -Path $env:GITHUB_PATH -Value $fpcExe.DirectoryName
+          & $fpcExe.FullName -iV
+
+      - name: Build the Delphi COM demo objects
+        shell: pwsh
+        run: |
+          $native = Join-Path $env:GITHUB_WORKSPACE "artifacts/native"
+          New-Item -ItemType Directory -Force -Path $native | Out-Null
+          $src = "src/tutorials/ComSandboxDemo/SimpleCom"
+          fpc -Pi386 -Mdelphi -O2 "$src/SimpleComDelphi.dpr"; Move-Item "$src/SimpleComDelphi.dll" "$native/SimpleComDelphi32.dll"
+          fpc -Px86_64 -Mdelphi -O2 "$src/SimpleComDelphi.dpr"; Move-Item "$src/SimpleComDelphi.dll" "$native/SimpleComDelphi64.dll"
+          fpc -Pi386 -Mdelphi -O2 -XX -CX "$src/ComEngineInfo.dpr"; Move-Item "$src/ComEngineInfo.dll" "$native/ComEngineInfo32.dll"
+          fpc -Px86_64 -Mdelphi -O2 -XX -CX "$src/ComEngineInfo.dpr"; Move-Item "$src/ComEngineInfo.dll" "$native/ComEngineInfo64.dll"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore ProcessSandbox.sln
+
+      - name: Build
+        run: dotnet build ProcessSandbox.sln -c Release --no-restore
+
+      - name: Build the 32-bit worker
+        run: dotnet build src/ProcessSandbox.Worker/ProcessSandbox.Worker.csproj -c Release -f net48 -r win-x86 --no-restore
+
+      - name: Test
+        run: dotnet test ProcessSandbox.sln -c Release --no-build
+
+      # The COM demo host deploys these beside its workers.
+      - name: Upload the native demo objects
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-libraries
+          path: artifacts/native
+
+  # The policy scripts build POSIX paths, so they run on Linux.
+  policies:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Size budgets
+        run: node scripts/check-policies.mjs
+      - name: Doc links
+        run: node scripts/check-doc-links.mjs
+
+  # One aggregate check, so the ruleset names "all" instead of every job.
+  all:
+    runs-on: ubuntu-latest
+    needs: [build-and-test, policies]
+    if: always()
+    permissions: {}
+    steps:
+      - name: Decide whether checks have passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "Some checks failed: $RESULTS"
+              exit 1
+            fi
+          done
+          echo "All checks passed"
