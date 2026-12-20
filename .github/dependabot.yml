@@ -13,6 +13,57 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
     ignore:
+      # .NET LTS only. Packages that ship with each .NET release stay on 10.x, which Microsoft patches until
+      # .NET 10 support ends (Nov 2028). They move to 12.x with the planned .NET 12 (next LTS) upgrade. 11.x
+      # belongs to the .NET 11 STS release, and some of it (ASP.NET Core) will not even install on net10.0.
+      # dotnet/extensions packages (Http.Resilience, ServiceDiscovery, Telemetry, AI) are deliberately not
+      # listed: their new majors still target net10.0 on the 10.x runtime packages, and fixes land there.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Bcl.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.SourceLink.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.Caching.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.Configuration*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.DependencyInjection*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.Diagnostics"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.Diagnostics.Abstractions"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.FileProviders.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.Hosting*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.Http"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.Identity.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.Logging*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.ObjectPool"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.Options*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.Primitives"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.Diagnostics.DiagnosticSource"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.Formats.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.IO.Pipelines"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.Security.Cryptography.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.Text.Encodings.Web"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.Text.Json"
+        update-types: ["version-update:semver-major"]
       # MessagePack 4 keeps the package ID but cannot run code compiled against v3, so a library that
       # moves to it moves every app using ProcessSandbox (Umbraco's cache and StreamJsonRpc are built
       # against v3 / v2). v3 still gets security fixes. A new major is a deliberate, tested move.
