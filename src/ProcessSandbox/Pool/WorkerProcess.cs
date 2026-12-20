@@ -97,7 +97,7 @@ public class WorkerProcess(ProcessPoolConfiguration config, ILogger<WorkerProces
                 // This code runs only when compiling for .NET Framework 4.8
                 int currentProcessId = Process.GetCurrentProcess().Id;
 #else
-            // This code runs when compiling for .NET 8 (or any other modern .NET target)
+            // This code runs when compiling for modern .NET
             int currentProcessId = Environment.ProcessId;
 #endif
 
@@ -135,13 +135,7 @@ public class WorkerProcess(ProcessPoolConfiguration config, ILogger<WorkerProces
                 arguments = $"--config {configBase64}";
 
             }
-            else if (config.DotNetVersion == DotNetVersion.Net8_0)
-            {
-                // .NET 8.0
-                fileName = "dotnet";
-                arguments = $"{Path.Combine(AppContext.BaseDirectory, "workers/net8.0/ProcessSandbox.Worker.dll")} --config {configBase64}";
-            }
-            else // DotNetVersion.Net10_0
+            else // DotNetVersion.Net10_0, and the obsolete Net8_0 (no .NET 8 worker ships any more)
             {
                 // Note: 'dotnet' must be available in the system's PATH
                 fileName = "dotnet";
@@ -232,7 +226,7 @@ public class WorkerProcess(ProcessPoolConfiguration config, ILogger<WorkerProces
                 throw new OperationCanceledException("Connection timed out.", ex);
             }
 #else
-            // .NET 8.0 (and modern .NET) supports Task.WaitAsync
+            // Modern .NET supports Task.WaitAsync
             await _workerReadyTcs.Task.WaitAsync(startupTimeoutCts.Token)
                 .ConfigureAwait(false);
 #endif

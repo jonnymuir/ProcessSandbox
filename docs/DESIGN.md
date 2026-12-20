@@ -9,7 +9,7 @@ ProcessSandbox is a .NET library that provides process isolation for legacy, unm
 ### Components
 
 #### 1. ProcessSandbox (Main Library)
-**Target Frameworks:** .NET 8.0, .NET Framework 4.8
+**Target Frameworks:** .NET 10.0, .NET Framework 4.8
 
 **Key Classes:**
 - `ProcessProxy<TInterface>`: Main entry point, implements TInterface and routes calls to workers
@@ -19,7 +19,7 @@ ProcessSandbox is a .NET library that provides process isolation for legacy, unm
 - `IpcChannel`: Handles named pipe communication
 
 #### 2. ProcessSandbox.Worker (Generic Host)
-**Target Frameworks:** .NET 8.0, .NET Framework 4.8 (separate exes) + .Net Framework 4.8 32 bit
+**Target Frameworks:** .NET 10.0, .NET Framework 4.8 (separate exes) + .Net Framework 4.8 32 bit
 
 Generic executable that:
 - Loads specified assembly and type at runtime

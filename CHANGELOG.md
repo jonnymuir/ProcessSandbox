@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed (breaking)
+- Dropped the `net8.0` target from `ProcessSandbox` and the .NET 8 worker from `ProcessSandbox.Worker`. .NET 8 left Microsoft support on 10 November 2026. The packages now ship `net10.0` (current LTS) and `net48`. Hosts on .NET 8 should move to .NET 10, or stay on 1.0.x.
+
+### Deprecated
+- `DotNetVersion.Net8_0` is marked `[Obsolete]` and now runs the .NET 10 worker. It is kept so existing code still compiles and will be removed in a future major version.
+
 ## [1.0.9] - 2026-12-19
 
 ### Security
