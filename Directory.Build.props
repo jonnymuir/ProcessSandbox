@@ -33,7 +33,7 @@
 
   <ItemGroup>
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" Visible="false" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.405" PrivateAssets="All"/>
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All"/>
   </ItemGroup>
 
   <!-- Common package versions -->
