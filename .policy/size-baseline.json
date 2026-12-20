@@ -1,6 +1,6 @@
 {
   "files": {
-    "src/ProcessSandbox/Pool/WorkerProcess.cs": 622,
+    "src/ProcessSandbox/Pool/WorkerProcess.cs": 616,
     "src/tutorials/ComSandboxDemo/AzureSandboxHost/Program.cs": 606
   },
   "methods": {
@@ -8,7 +8,7 @@
     "src/ProcessSandbox.Worker/AssemblyLoader.cs": 71,
     "src/ProcessSandbox.Worker/Program.cs": 141,
     "src/ProcessSandbox.Worker/WorkerHost.cs": 67,
-    "src/ProcessSandbox/Pool/WorkerProcess.cs": 190,
+    "src/ProcessSandbox/Pool/WorkerProcess.cs": 184,
     "src/ProcessSandbox/Proxy/ProcessProxyFactory.cs": 76
   },
   "casts": {}

@@ -8,8 +8,12 @@ namespace ProcessSandbox.Pool;
 public enum DotNetVersion
 {
     /// <summary>
-    /// .NET 8.0
+    /// .NET 8.0. No longer shipped: .NET 8 left Microsoft support in November 2026,
+    /// so a pool configured with this value runs the .NET 10 worker.
+    /// Kept only so existing code still compiles; it will be removed in a future major version.
     /// </summary>
+    [Obsolete("The .NET 8 worker is no longer shipped (.NET 8 is out of support). This value now runs the .NET 10 worker; use DotNetVersion.Net10_0.")]
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
     Net8_0,
     /// <summary>
     /// .NET 10.0

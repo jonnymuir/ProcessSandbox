@@ -18,7 +18,7 @@ Follow them; this file adds only what is specific to this repo.
 |---|---|
 | `src/ProcessSandbox` | The host side, packed as `ProcessSandbox.Runner`: pool, worker lifecycle, proxy |
 | `src/ProcessSandbox.Abstractions` | Shared contracts, messages and the named-pipe IPC (`netstandard2.0`) |
-| `src/ProcessSandbox.Worker` | The worker executable, packed from its `.nuspec` for net48 (32-bit), net8.0 and net10.0 |
+| `src/ProcessSandbox.Worker` | The worker executable, packed from its `.nuspec` for net48 (32-bit) and net10.0 |
 | `src/tutorials/ComSandboxDemo` | The COM demo: `AzureSandboxHost` is the public live demo, `SimpleCom` its native objects |
 | `src/tutorials/ProcessSandboxDemo` | The console tutorial from `Tutorial.md` |
 | `tests/ProcessSandbox.Tests` | Unit tests |
